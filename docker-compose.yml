@@ -1,0 +1,28 @@
+services:
+  hibp-fetch:
+    build: .
+    image: hibp-fetch:latest
+    restart: unless-stopped
+    environment:
+      HIBP_EVERY: "5d"        # interval: 5d, 1w, 12h, 1d12h ... (empty = only HIBP_AT)
+      HIBP_AT: "03:00"        # time(s) of day: "03:00" or "03:00,15:30" (empty = only HIBP_EVERY)
+      TZ: "Asia/Kolkata"      # timezone used by HIBP_AT
+      HIBP_WORKERS: "64"
+      HIBP_KEEP: "2"
+      HIBP_DRY_RUN: "true"          # test: download only a subset
+      # HIBP_MAX_DOWNLOAD_MB: "100"
+    volumes:
+      - ./data-dryrun:/data
+    # On stop, the current download is interrupted and resumes on next start.
+    stop_grace_period: 1m
+
+  # Example: your API reads the same volume READ-ONLY.
+  # Mount the volume ROOT and use <mount>/current — never mount "current" itself
+  # (a mounted symlink would be resolved once and never see new releases).
+  # api:
+  #   image: your-api:latest
+  #   environment:
+  #     HIBP_DIR: /hibp/current
+  #   volumes:
+  #     - hibp-data:/hibp:ro
+
