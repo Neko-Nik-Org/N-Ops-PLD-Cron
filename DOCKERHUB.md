@@ -3,9 +3,7 @@
   Meant to be pushed to Docker Hub by a GitHub Action (e.g. peter-evans/dockerhub-description).
   Docker Hub limit: 25,000 characters. Relative links do not work on Docker Hub, so use absolute URLs.
 
-  PLACEHOLDERS to replace before / when wiring up the action:
-    {{DOCKERHUB_IMAGE}}   e.g. nekoniknorg/hibp-fetch
-    {{LATEST_VERSION}}    e.g. 1.0.0
+  Pushed by .github/workflows/ci.yml (step "Update Docker Hub Overview") to neko7nik/n-ops-pld-cron.
 -->
 
 # hibp-fetch
@@ -30,15 +28,14 @@ so your API can check passwords by reading local files and never calls HIBP at r
 
 ## Supported tags
 
-<!-- TODO: update when the release workflow and tagging scheme are final -->
-
 | Tag | Description |
 |---|---|
-| `latest` | Latest build from `main` |
-| `{{LATEST_VERSION}}` | Release version |
-| `<major>.<minor>` | Latest patch of a minor release |
+| `latest` | Most recent build |
+| `<git tag>` (e.g. `v1.0.0`) | Build of that release tag |
+| `<branch>` (e.g. `main`) | Latest build of that branch (`/` in branch names becomes `-`) |
+| `<commit sha>` | Build of that exact commit |
 
-**Architectures:** <!-- TODO: e.g. linux/amd64, linux/arm64 --> `linux/amd64`
+**Architectures:** `linux/amd64`
 
 ---
 
@@ -48,7 +45,7 @@ so your API can check passwords by reading local files and never calls HIBP at r
 docker run -d --name hibp-fetch --restart unless-stopped \
   -e HIBP_EVERY=5d -e HIBP_AT=03:00 -e TZ=Asia/Kolkata \
   -v /srv/hibp:/data \
-  {{DOCKERHUB_IMAGE}}:latest
+  neko7nik/n-ops-pld-cron:latest
 
 docker logs -f hibp-fetch
 ```
@@ -61,7 +58,7 @@ After that it refreshes on its schedule.
 ```yaml
 services:
   hibp-fetch:
-    image: {{DOCKERHUB_IMAGE}}:latest
+    image: neko7nik/n-ops-pld-cron:latest
     restart: unless-stopped
     environment:
       HIBP_EVERY: "5d"
@@ -81,7 +78,7 @@ docker run --rm \
   -e HIBP_EVERY= -e HIBP_AT= \
   -e HIBP_DRY_RUN=true -e HIBP_MAX_DOWNLOAD_MB=100 \
   -v "$PWD/data-dryrun:/data" \
-  {{DOCKERHUB_IMAGE}}:latest
+  neko7nik/n-ops-pld-cron:latest
 ```
 
 Dry-run releases are marked partial and **never replace a full dataset**.
@@ -117,7 +114,7 @@ The container runs as **root**, so files it creates on the host are owned by roo
 The schedule is calculated from the dataset on disk, so restarting or upgrading the container
 doesn't reset the countdown. A failed run is retried after 1 hour.
 
-All flags: `docker run --rm {{DOCKERHUB_IMAGE}}:latest -h`
+All flags: `docker run --rm neko7nik/n-ops-pld-cron:latest -h`
 
 ---
 
@@ -164,7 +161,7 @@ Full details and a Go example: [README → Using the dataset from your API](http
 | Health details | `docker exec hibp-fetch hibp-fetch -healthcheck` |
 | Refresh now | `docker exec -e HIBP_EVERY= -e HIBP_AT= hibp-fetch hibp-fetch -force` |
 | Dataset info | `cat /srv/hibp/current/manifest.json` (on the host) |
-| Upgrade | `docker pull {{DOCKERHUB_IMAGE}}:latest` and recreate the container |
+| Upgrade | `docker pull neko7nik/n-ops-pld-cron:latest` and recreate the container |
 
 The health check reports **unhealthy** if the scheduler process is gone, the heartbeat is older than
 5 minutes, or the dataset is older than `HIBP_HEALTH_STALE_AFTER`.

@@ -172,11 +172,11 @@ After that it refreshes on its own schedule (every 5 days at 03:00 with the sett
 ### Without Compose (plain `docker run`)
 
 ```sh
-docker build -t hibp-fetch .
+docker build -t neko7nik/n-ops-pld-cron .
 docker run -d --name hibp-fetch --restart unless-stopped \
   -e HIBP_EVERY=5d -e HIBP_AT=03:00 -e TZ=Asia/Kolkata \
   -v /srv/hibp:/data \
-  hibp-fetch
+  neko7nik/n-ops-pld-cron
 docker logs -f hibp-fetch
 ```
 

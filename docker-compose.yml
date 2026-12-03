@@ -1,7 +1,7 @@
 services:
   hibp-fetch:
     build: .
-    image: hibp-fetch:latest
+    image: neko7nik/n-ops-pld-cron:latest
     restart: unless-stopped
     environment:
       HIBP_EVERY: "5d"        # interval: 5d, 1w, 12h, 1d12h ... (empty = only HIBP_AT)
